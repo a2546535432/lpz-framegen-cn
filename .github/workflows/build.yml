@@ -27,6 +27,8 @@ jobs:
           unzip -q ps5-payload-sdk.zip -d /opt
           echo "PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk" >> "$GITHUB_ENV"
           echo "/opt/ps5-payload-sdk/host/bin" >> "$GITHUB_PATH"
+          sudo ln -sf /opt/ps5-payload-sdk/host/bin/prospero-lld /usr/local/bin/prospero-lld
+          sudo chmod +x /opt/ps5-payload-sdk/host/bin/prospero-lld
 
       - name: Build boot3
         run: cd source/boot3 && sh build.sh
