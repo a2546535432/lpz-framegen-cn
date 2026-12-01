@@ -282,7 +282,7 @@ static void menu_view(struct md_view *v) {
       ROW(MD_DESC, 0, 0, 0, 0, 0, 0, pr->d2, 0);
       ROW(MD_VALUE, g_sel == IT_BLUR, 0, 3, (int8_t)(g_set.blur - 1), 0, 0, "动态模糊", BLUR_NAME[g_set.blur]);
     }
-    ROW(MD_LINK, g_sel == IT_ADV, 0, 0, 0, 0, 0, "More settings", 0);
+    ROW(MD_LINK, g_sel == IT_ADV, 0, 0, 0, 0, 0, "更多设置", 0);
     ROW(MD_ACTION, g_sel == IT_REPORT, 0, 0, 0, 0, 0, "报告问题", 0);
     if (*msg) { ROW(MD_HELP, 0, 0, 0, 0, 0, 1, msg, 0); ROW(MD_HELP, 0, 0, 0, 0, 0, 0, "", 0); }
     else { ROW(MD_HELP, 0, 0, 0, 0, 0, 0, g_h1, 0); ROW(MD_HELP, 0, 0, 0, 0, 0, 0, g_h2, 0); }
