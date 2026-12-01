@@ -14,6 +14,13 @@ jobs:
       - name: Prepare toolchain
         run: |
           clang --version
+          for t in ld.lld llvm-objcopy llvm-nm; do
+            if ! command -v "$t" >/dev/null; then
+              SRC=$(ls /usr/bin/${t}* 2>/dev/null | head -1)
+              test -n "$SRC"
+              sudo ln -sf "$SRC" "/usr/local/bin/$t"
+            fi
+          done
           ld.lld --version
           llvm-objcopy --version
           llvm-nm --version
