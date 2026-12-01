@@ -59,7 +59,7 @@ jobs:
             -L "$PS5_PAYLOAD_SDK/target/lib" -L "$PS5_PAYLOAD_SDK/target/user/homebrew/lib" \
             -fno-stack-protector -fno-plt -femulated-tls -Wall -O2 \
             -DBOOT3_ELF=../boot3/menoli_boot3.elf -DMIHAWK_ELF=../mihawk/menoli_mihawk_m2.elf \
-            -o lpz_framegen-CN.elf main.c -lc -lkernel_web -lSceLibcInternal -lSceNet -lSceNotification "$PS5_PAYLOAD_SDK/target/lib/crt1.o"
+            -o lpz_framegen-CN.elf main.c -lc -lkernel_web -lSceLibcInternal -lSceNet -lSceNotification -lSceSsl -lSceHttp2 "$PS5_PAYLOAD_SDK/target/lib/crt1.o"
           ls -lh lpz_framegen-CN.elf
 
       - name: Upload ELF
