@@ -118,10 +118,10 @@ int main(void) {
   upgrade_clean();
   /* o que a frame gen precisa do jogo FPS Unlocker agora vem no proprio LPZ (boot3). Se ele estiver rodando junto,
    * ele pode destravar o FPS (o padrao dele e fps=60) e brigar com as mesmas correcoes: avisa. */
-  if (unlocker_running()) { logf2("aviso: FPS Unlocker rodando junto (nao e preciso)"); notify("LPZ Framegen: the FPS Unlocker is not needed - remove it from autoload"); }
+  if (unlocker_running()) { logf2("aviso: FPS Unlocker rodando junto (nao e preciso)"); notify("LPZ 帧生成：不需要 FPS Unlocker，请从自启动中移除"); }
   web_open();
   { char ip[32] = "", m[160]; for (int i = 0; i < 10 && !web_ip(ip, sizeof ip); i++) sleep(1);   /* (a rede pode demorar no boot) */
-    if (ip[0]) snprintf(m, sizeof m, "LPZ Framegen: active. Settings: http://%s:%d", ip, WEB_PORT); else snprintf(m, sizeof m, "LPZ Framegen: automatic frame generation active");
+    if (ip[0]) snprintf(m, sizeof m, "LPZ 帧生成：已启用。设置地址：http://%s:%d", ip, WEB_PORT); else snprintf(m, sizeof m, "LPZ 帧生成：自动插帧已启用");
     notify(m); }
   update_check_start();
   for (int ciclo = 1; ; ciclo++) {
@@ -147,7 +147,7 @@ int main(void) {
     }
     snprintf(line, sizeof line, "ciclo %d: jogo pid=%d 3o buffer=%d hdr=%d", ciclo, pid, ok, hdr); logf2(line);
     if (hdr) {
-      notify("LPZ Framegen: off because HDR is on and HDR mode is Off. Turn HDR off in the PS5 settings, or set hdr_mode=1 in /data/lpz/config.txt");
+      notify("LPZ 帧生成：已关闭，因为 PS5 开启了 HDR 且 HDR 模式为关。请在 PS5 设置中关闭 HDR，或在 /data/lpz/config.txt 中设置 hdr_mode=1");
     } else if (ok) {
       idle(8);                                     /* deixa a abertura assentar */
       if (find_game() == pid) {
@@ -156,7 +156,7 @@ int main(void) {
         snprintf(line, sizeof line, "ciclo %d: frame gen disparada rc=%d", ciclo, r); logf2(line);
       }
     } else {
-      notify("LPZ Framegen: third buffer missing, frame generation not started");
+      notify("LPZ 帧生成：缺少第三缓冲，未启动插帧");
     }
     /* 3. espera o jogo fechar */
     while (find_game() == pid) idle(2);

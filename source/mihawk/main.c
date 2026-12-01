@@ -439,7 +439,7 @@ static int lsfg_upload(pid_t pid, FILE *f, struct mh_state *s) {
   if (g_lp->need_ext && !g_ext_addr[0] && !ext_scan(pid, f)) { fprintf(f, "vetores do jogo: texturas nao achadas\n"); return 0; }
   if (g_lp->need_ext && !ext_ready()) {                 /* tela de carregamento: as texturas ainda sao provisorias */
     g_vg_hold = 1; fprintf(f, "vetores do jogo: esperando o jogo carregar (vetores %u, profundidade %u referencias)\n", g_ext_cnt[0], g_ext_cnt[1]);
-    notify("LPZ Framegen: waiting for the game to load");
+    notify("LPZ 帧生成：等待游戏加载");
   }
   if (g_lp->need_ext && (!g_ext_addr[0] || !g_ext_addr[1] || g_ext_w[0] > ((g_lp == &LH50 || g_lp == &LG50 || g_lp == &MG) ? 2304u : 2580u) || g_ext_h[0] > ((g_lp == &LH50 || g_lp == &LG50 || g_lp == &MG) ? 1312u : 1452u))) {   /* 1312: a textura provisoria da tela de carregamento em 60% (2304x1312, issue #11) */
     fprintf(f, "vetores do jogo: texturas fora do previsto (%ux%u)\n", g_ext_w[0], g_ext_h[0]);
@@ -678,11 +678,11 @@ static int lsfg_rebuild(pid_t pid, FILE *f, struct mh_state *s) {
 static int g_cap_n;
 static int cap_once(pid_t pid, FILE *f, struct mh_state *s, const char *pre, int quiet) {
   if (s->pipe_kind < 1 || s->pipe_kind > LP_NPIPES || !LP_PIPES[s->pipe_kind - 1]->cap_img[0]) {
-    fprintf(f, "captura: so nos modos com captura\n"); notify("LPZ Framegen: capture needs a Guard mode"); return 0;
+    fprintf(f, "captura: so nos modos com captura\n"); notify("LPZ 帧生成：捕捉需要 Guard 模式"); return 0;
   }
   const struct lp_pipe *lp = LP_PIPES[s->pipe_kind - 1];
   if (!g_ext_addr[0] && !g_ext_addr[1]) {
-    notify("LPZ Framegen: looking for game motion vectors...");
+    notify("LPZ 帧生成：正在查找游戏运动矢量...");
     if (ext_scan(pid, f)) lsfg_rebuild(pid, f, s);
   }
   uint32_t before = s->cap_done, one = 1, now = before;
@@ -711,12 +711,12 @@ static int cap_once(pid_t pid, FILE *f, struct mh_state *s, const char *pre, int
 }
 static void capture(pid_t pid, FILE *f, struct mh_state *s) {
   char pre[64]; snprintf(pre, sizeof pre, "/data/lpz/cap%d_", ++g_cap_n);
-  if (cap_once(pid, f, s, pre, 0)) notify("LPZ Framegen: frames captured");
+  if (cap_once(pid, f, s, pre, 0)) notify("LPZ 帧生成：画面已捕捉");
 }
 /* gravacao (diagnostico): 60 capturas, uma por segundo, em /data/lpz/rec/NN_*.rgba */
 static void record(pid_t pid, FILE *f, struct mh_state *s) {
   mkdir("/data/lpz/rec", 0777);
-  notify("LPZ Framegen: recording 60 s");
+  notify("LPZ 帧生成：录制 60 秒");
   fprintf(f, "gravacao: comeco\n");
   struct timespec t0, tn; clock_gettime(CLOCK_MONOTONIC, &t0);
   int ok = 0;
@@ -726,7 +726,7 @@ static void record(pid_t pid, FILE *f, struct mh_state *s) {
     for (;;) { clock_gettime(CLOCK_MONOTONIC, &tn); if ((tn.tv_sec - t0.tv_sec) * 1000 + (tn.tv_nsec - t0.tv_nsec) / 1000000 >= (i + 1) * 1000) break; usleep(20000); }
   }
   fprintf(f, "gravacao: %d de 60 capturas\n", ok);
-  notify("LPZ Framegen: recording finished");
+  notify("LPZ 帧生成：录制完成");
 }
 /* tempo na GPU da nossa lista (relogio da GPU gravado no comeco, antes da montagem e no fim) */
 static uint64_t g_ts_last0, g_ts_n, g_ts_sum, g_ts_max, g_ts_cmp_sum, g_ts_per_sum, g_ts_per_n;
@@ -794,7 +794,7 @@ static void enforce_needs(pid_t pid, FILE *f, uint64_t calls) {
   kill(pid, SIGCONT);
   if (!fix_mb[0] && !fix_mb[1] && !fix_res) return;
   fprintf(f, "outro payload mudou o que a frame gen precisa (motion blur %d %d, resolucao %d): restaurado\n", fix_mb[0], fix_mb[1], fix_res);
-  if (!g_enf_warned) { g_enf_warned = 1; notify("LPZ Framegen: another mod changed the resolution or motion blur. LPZ set them back"); }
+  if (!g_enf_warned) { g_enf_warned = 1; notify("LPZ 帧生成：其他模组修改了分辨率或动态模糊，LPZ 已恢复"); }
 }
 /* troca de modo com o jogo rodando: a rotina no jogo desmonta (libera a memoria), depois aloca o tamanho do outro modo */
 static int pipe_switch(pid_t pid, FILE *f, struct mh_state *s, uint32_t kind) {
@@ -833,14 +833,14 @@ int main(void) {
     g_guard_msg = bad;
     if (bad != 9 && g_set.modo != 7) {
       g_set.modo = 7; g_set.fluxo = 0; g_modo_saved = g_set.modo; g_fluxo_saved = 0; settings_save();
-      notify("LPZ Framegen: Lossless stopped early last time - switched back to MihawkGen");
+      notify("LPZ 帧生成：上次无损提前停止，已切回 MihawkGen");
     }
   }
   fprintf(f, "pacote do Lossless (/data/lpz/lossless.pack): %s\n", g_pack_msg);
   pid_t pid = find_game(); fprintf(f, "lpz framegen mihawk modo=%d pid=%d passes=%d kernels=%d total=%#llx\n", MODE, pid, MP_NPASSES, MP_NKERNELS, MP_OFF_TOTAL);
-  if (pid < 0) { fclose(f); notify("LPZ Framegen: open the game first"); return 1; }
+  if (pid < 0) { fclose(f); notify("LPZ 帧生成：请先打开游戏"); return 1; }
   uint8_t cur[5]; kernel_proc_copyout(pid, HOOK, cur, 5);
-  if (memcmp(cur, ORIG, 5)) { fprintf(f, "gancho ocupado\n"); fclose(f); notify("LPZ Framegen: hook already in use"); return 1; }
+  if (memcmp(cur, ORIG, 5)) { fprintf(f, "gancho ocupado\n"); fclose(f); notify("LPZ 帧生成：钩子已被占用"); return 1; }
   struct mh_state s; memset(&s, 0, sizeof s);
   s.fn_dmsize  = sym(pid, "libkernel.sprx", "sceKernelGetDirectMemorySize");
   s.fn_alloc   = sym(pid, "libkernel.sprx", "sceKernelAllocateDirectMemory");
@@ -867,7 +867,7 @@ int main(void) {
   g_gen = *(uint64_t *)&gst[2]; s.gen_idx = (int32_t)gst[1];
   fprintf(f, "3o buffer: estado=%u indice=%u va=%#lx; buffers nossos=%u (4o: indice %u, va %#lx)\n", gst[0], gst[1], g_gen,
           gst[9], gst[9] == 2 ? gst[1] + 1 : 0, gst[9] == 2 ? g_gen + 0x2000000 : 0);
-  if (gst[0] != 2 || !g_gen) { fclose(f); notify("LPZ Framegen: start the game with lpz_boot3 loaded"); return 1; }
+  if (gst[0] != 2 || !g_gen) { fclose(f); notify("LPZ 帧生成：请在加载 lpz_boot3 后启动游戏"); return 1; }
   /* quadro extra: so com o 4o buffer (boot3 da Private). Conta corrente da tela em unidades de 1 atualizacao (16,67 ms) */
   s.gen_idx2 = -1;
   if (gst[9] == 2) {
@@ -879,7 +879,7 @@ int main(void) {
     fprintf(f, "quadro extra: ligado (relogio %.1f MHz, conta corrente da tela)\n", g_tsc_mhz);
   }
   if (!s.fn_dmsize || !s.fn_alloc || !s.fn_map || !s.fn_munmap || !s.fn_release || !s.fn_submit || !s.fn_setflip || !s.fn_mmap || !s.fn_wait || !g_game[0] || !g_game[1]) {
-    fclose(f); notify("LPZ Framegen: unresolved symbol"); return 1;
+    fclose(f); notify("LPZ 帧生成：符号未解析"); return 1;
   }
   /* monta tudo antes de tocar no jogo */
   if (kernel_proc_copyin(pid, &s, MH_STATE_ADDR, sizeof s)) { fprintf(f, "falha estado\n"); fclose(f); return 1; }
@@ -888,10 +888,10 @@ int main(void) {
     if (!kernel_proc_copyout(pid, MH_BLOB_ADDR, cur, sizeof cur) && memcmp(cur, BLOB, sizeof BLOB))
       for (size_t i = 0; i < sizeof cur; i++) if (cur[i] != 0 && cur[i] != 0xcc) { busy = 1; break; }
     if (busy) { fprintf(f, "area da rotina (%#llx) em uso por outro patch\n", (unsigned long long)MH_BLOB_ADDR); fclose(f);
-      notify("LPZ Framegen: another game patch uses the memory LPZ needs. Frame generation not started"); return 1; } }
+      notify("LPZ 帧生成：其他游戏补丁占用了 LPZ 所需内存，未启动插帧"); return 1; } }
   int rc = write_code(pid, MH_BLOB_ADDR, BLOB, sizeof BLOB);
   uint8_t chk[16]; kernel_proc_copyout(pid, MH_BLOB_ADDR, chk, 16);
-  if (rc || memcmp(chk, BLOB, 16)) { fprintf(f, "falha blob\n"); fclose(f); notify("LPZ Framegen: injection failed"); return 1; }
+  if (rc || memcmp(chk, BLOB, 16)) { fprintf(f, "falha blob\n"); fclose(f); notify("LPZ 帧生成：注入失败"); return 1; }
   uint64_t magic = MH_MAGIC; kernel_proc_copyin(pid, &magic, MH_STATE_ADDR, 8);
   int32_t rel = (int32_t)(MH_BLOB_ADDR - (HOOK + 5));
   uint8_t mine[5] = {0xe8}; memcpy(mine + 1, &rel, 4);
@@ -916,7 +916,7 @@ int main(void) {
   g_disp_fmt = s.fmt == 24 ? 50u : 56u;
   g_hdr = s.fmt == 24; g_hdr_now = g_hdr;   /* HDR: os buffers de tela (os do jogo e o nosso) sao palavras 2:10:10:10, em PQ */
   if (g_hdr) { fprintf(f, "HDR: buffers de tela de 10 bits (formato 24), descritores como 2_10_10_10; Guard %s\n", g_hdr_guard ? "ligado" : "parado (hdr_guard=0)");
-    notify("LPZ Framegen: HDR detected - running in experimental HDR mode. Turn HDR off for the best experience"); }
+    notify("LPZ 帧生成：检测到 HDR，正在实验模式下运行。关闭 HDR 可获得最佳体验"); }
   if (g_hdr) { apply_live(pid); ui_push(pid); }   /* as chaves do Guard (paradas em HDR) valem antes de montar o pipe */
   g_stg = s.stg;
   if (s.stage == 3 && g_stg) {   /* teste da area de passagem: 64 bytes ida e volta */
@@ -966,7 +966,7 @@ int main(void) {
       else snprintf(hm, sizeof hm, "LPZ Framegen: 60 FPS on. Hold %s to open the menu", COMBOS[g_set.c_menu].name);
       notify(hm); }
 #else
-    notify("LPZ Framegen: MihawkGen ON for 30 s");
+    notify("LPZ 帧生成：MihawkGen 已开启 30 秒");
 #endif
     uint64_t lc = 0, lg = 0;
 #ifdef AUTO

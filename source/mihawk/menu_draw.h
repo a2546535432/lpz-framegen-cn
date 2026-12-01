@@ -19,7 +19,7 @@ struct md_row {
   int8_t bar_n, bar_k;            /* barra de segmentos (resolucao, nitidez): n segmentos, k aceso; n = 0: sem barra */
   uint8_t dim_value, warn;        /* valor em cinza (atalhos); valor em laranja ("restart") */
   const char *label, *value;      /* HEADER: label = subtitulo, value = versao. PRESET: label = nome, bar_n/bar_k = pontos.
-                                   * FOOTER: label = "Close"/"Back", value = texto a direita. GAP: bar_n = altura */
+                                   * FOOTER: label = "关闭"/"返回", value = texto a direita. GAP: bar_n = altura */
 };
 struct md_view { int n; struct md_row r[24]; };
 
@@ -72,16 +72,28 @@ static void md_line(float ax, float ay, float bx, float by, float w, float r, fl
   }
 }
 /* ---------- texto ---------- */
+static uint32_t md_next(const unsigned char **pp) {
+  const unsigned char *p = *pp; uint32_t cp;
+  if (!*p) return 0;
+  if (*p < 0x80) cp = *p++;
+  else if ((*p & 0xe0) == 0xc0 && p[1]) { cp = ((uint32_t)(*p & 0x1f) << 6) | (p[1] & 0x3f); p += 2; }
+  else if ((*p & 0xf0) == 0xe0 && p[1] && p[2]) { cp = ((uint32_t)(*p & 0x0f) << 12) | ((uint32_t)(p[1] & 0x3f) << 6) | (p[2] & 0x3f); p += 3; }
+  else cp = *p++;
+  *pp = p; return cp;
+}
 static int md_text_w(const struct mf_font *f, const char *s) {
-  int w = 0; for (; *s; s++) { int c = (unsigned char)*s; if (c >= MF_FIRST && c <= MF_LAST) w += f->g[c - MF_FIRST].adv; } return w;
+  int w = 0; const unsigned char *p = (const unsigned char *)s; uint32_t cp;
+  while ((cp = md_next(&p))) { int gi = mf_glyph_index(cp); if (gi >= 0) w += f->g[gi].adv; }
+  return w;
 }
 /* align: 0 esquerda, 1 direita (x = borda direita), 2 centro. y = linha de base */
 static int md_text(const struct mf_font *f, int x, int y, const char *s, int align, float r, float g, float b, float a) {
   int w = md_text_w(f, s);
   if (align == 1) x -= w; else if (align == 2) x -= w / 2;
-  for (; *s; s++) {
-    int c = (unsigned char)*s; if (c < MF_FIRST || c > MF_LAST) continue;
-    const struct mf_glyph *gl = &f->g[c - MF_FIRST];
+  const unsigned char *p = (const unsigned char *)s; uint32_t cp;
+  while ((cp = md_next(&p))) {
+    int gi = mf_glyph_index(cp); if (gi < 0) continue;
+    const struct mf_glyph *gl = &f->g[gi];
     for (int j = 0; j < gl->h; j++) for (int i = 0; i < gl->w; i++) {
       uint8_t cov = MF_DATA[gl->off + j * gl->w + i];
       if (cov) md_px(x + gl->bx + i, y + gl->by + j, r, g, b, a * cov / 255.0f);
@@ -151,7 +163,7 @@ static int md_render(uint32_t *buf, int w, int h, const struct md_view *v) {
     switch (r->kind) {
     case MD_HEADER: {
       int tx = x + md_text(&F_TITLE_B, x, y + 92, "LPZ", 0, C_ACC, 1) + 18;
-      md_text(&F_TITLE_S, tx, y + 92, "Framegen", 0, C_WHITE, 1);
+      md_text(&F_TITLE_S, tx, y + 92, "帧生成", 0, C_WHITE, 1);
       if (r->value) {
         int vw = md_text_w(&F_VER, r->value) + 48;
         md_rrect(xr - vw, y + 36, xr, y + 92, 28, C_ACC, 0.28f); md_rrect_stroke(xr - vw, y + 36, xr, y + 92, 28, 2, C_ACC, 0.75f);
@@ -196,8 +208,8 @@ static int md_render(uint32_t *buf, int w, int h, const struct md_view *v) {
       break;
     case MD_FOOTER: {
       int ky = (int)Y1 - 120, kx = x;
-      md_key(kx, ky, 1); kx += 70; kx += md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), "Select", 0, C_DIM, 1) + 54;
-      md_key(kx, ky, 0); kx += 70; md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), r->label ? r->label : "Close", 0, C_DIM, 1);
+      md_key(kx, ky, 1); kx += 70; kx += md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), "选择", 0, C_DIM, 1) + 54;
+      md_key(kx, ky, 0); kx += 70; md_text(&F_KEYS, kx, md_base(&F_KEYS, ky + 26), r->label ? r->label : "关闭", 0, C_DIM, 1);
       if (r->value) md_text(&F_KEYS, xr, md_base(&F_KEYS, ky + 26), r->value, 1, C_FAINT, 1);
     } break;
     default: break;

@@ -71,7 +71,7 @@ static int w_arg(const char *q, const char *key) { const char *p = strstr(q, key
 
 static const char WEB_HTML[] =
 "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>LPZ Framegen</title><style>"
-"body{margin:0;background:#05070c;color:#dee2ea;font:17px/1.3 'Segoe UI',system-ui,sans-serif;display:flex;justify-content:center}"
+"body{margin:0;background:#05070c;color:#dee2ea;font:17px/1.3 'Segoe UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',system-ui,sans-serif;display:flex;justify-content:center}"
 ".p{width:100%;max-width:480px;margin:16px;padding:22px 24px 18px;border-radius:26px;background:linear-gradient(#141c2e,#0c0f18 160px);border:1px solid #ffffff22;box-sizing:border-box}"
 ".hd{display:flex;align-items:center;justify-content:space-between}.t{font-size:30px;font-weight:800}.t b{color:#48a0ff}"
 ".ver{font-size:13px;padding:4px 12px;border-radius:20px;background:#48a0ff47;border:1px solid #48a0ffbf}.sub{color:#8a94a6;margin:6px 0 14px}"
@@ -84,23 +84,23 @@ static const char WEB_HTML[] =
 ".ds{color:#8a94a6;font-size:15px;margin:3px 0}.hp{color:#8a94a6;font-size:15px;min-height:20px;margin:4px 0}.hp.w{color:#ffb34d}.gap{height:10px}"
 ".ft{display:flex;justify-content:space-between;color:#8a94a6;font-size:14px;margin-top:14px;border-top:1px solid #ffffff14;padding-top:12px}.ft a{color:#48a0ff;cursor:pointer}"
 ".up{display:block;background:#40d678;color:#06140c;font-weight:700;text-decoration:none;padding:11px 14px;border-radius:12px;margin:0 0 14px}"
-".note{color:#606878;font-size:13px;text-align:center;margin-top:10px}</style></head><body><div class=p id=m>Loading...</div><script>"
+".note{color:#606878;font-size:13px;text-align:center;margin-top:10px}</style></head><body><div class=p id=m>加载中...</div><script>"
 "var P=0,S=0,busy=0;function q(u,o){return fetch(u,o).then(function(r){return r.json()})}"
 "function load(){if(busy)return;q('/state?p='+P+'&s='+S).then(draw).catch(function(){})}"
 "function act(i,k){busy=1;S=i;q('/act?p='+P+'&s='+i+'&k='+k,{method:'POST'}).then(function(j){busy=0;draw(j)}).catch(function(){busy=0})}"
 "function go(p,s){P=p;S=s;load()}function e(t){return String(t||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}"
 "function draw(j){var h='',R=j.rows;for(var n=0;n<R.length;n++){var r=R[n],c=r.s?' s':'',on=\"onclick='\";"
-"if(r.k==0){h+=\"<div class=hd><div class=t><b>LPZ</b> Framegen</div>\"+(r.v?\"<span class=ver>\"+e(r.v)+'</span>':'')+'</div><div class=sub>'+e(j.page?r.l:(j.game?'Changes apply in the game right away':'Game closed: changes apply when it starts'))+'</div>'}"
+"if(r.k==0){h+=\"<div class=hd><div class=t><b>LPZ</b> 帧生成</div>\"+(r.v?\"<span class=ver>\"+e(r.v)+'</span>':'')+'</div><div class=sub>'+e(j.page?r.l:(j.game?'修改立即在游戏中生效':'游戏未运行：启动后生效'))+'</div>'}"
 "else if(r.k==1)h+=\"<div class='r\"+c+\"' \"+on+\"act(\"+r.it+\",\\\"r\\\")'><span class=lb>\"+e(r.l)+\"</span><span class='tg\"+(r.on?' on':'')+\"'></span></div>\";"
 "else if(r.k==2){var sg='';if(r.n>0){sg='<span class=sg>';for(var x=0;x<r.n;x++)sg+='<i'+(x<=r.b?' class=a':'')+'></i>';sg+='</span>'}"
 "h+=\"<div class='r\"+c+\"' \"+on+\"sel(\"+r.it+\")'><span class=lb>\"+e(r.l)+\"</span><span class=v>\"+sg+\"<span class=ar onclick='event.stopPropagation();act(\"+r.it+\",\\\"l\\\")'>&#8249;</span><span class='\"+(r.w?'w':r.dim?'d':'')+\"'>\"+e(r.v)+\"</span><span class=ar onclick='event.stopPropagation();act(\"+r.it+\",\\\"r\\\")'>&#8250;</span></span></div>\"}"
-"else if(r.k==3)h+=\"<div class='r\"+c+\"' \"+on+\"if(confirm(\\\"Send the LPZ log to the developer?\\\"))act(\"+r.it+\",\\\"x\\\")'><span class=lb>\"+e(r.l)+'</span></div>';"
+"else if(r.k==3)h+=\"<div class='r\"+c+\"' \"+on+\"if(confirm(\\\"向开发者发送 LPZ 日志？\\\"))act(\"+r.it+\",\\\"x\\\")'><span class=lb>\"+e(r.l)+'</span></div>';"
 "else if(r.k==4)h+=\"<div class='r\"+c+\"' \"+on+\"go(1,0)'><span class=lb>\"+e(r.l)+\"</span><span class=ar>&#8250;</span></div>\";"
 "else if(r.k==6){var d='';for(var x=0;x<r.n;x++)d+='<i'+(x==r.b?' class=a':'')+'></i>';h+=\"<div class='ps\"+c+\"' \"+on+\"sel(\"+r.it+\")'><span onclick='event.stopPropagation();act(\"+r.it+\",\\\"l\\\")'>&#8249;</span>\"+e(r.l)+\"<span onclick='event.stopPropagation();act(\"+r.it+\",\\\"r\\\")'>&#8250;</span></div><div class=dots>\"+d+'</div>'}"
 "else if(r.k==7)h+='<div class=ds>'+e(r.l)+'</div>';else if(r.k==8)h+=\"<div class='hp\"+(r.w?' w':'')+\"'>\"+e(r.l)+'</div>';else if(r.k==10)h+='<div class=gap></div>';"
-"else if(r.k==9)h+='<div class=ft>'+(j.page?\"<a onclick='go(0,4)'>&#8249; Back</a>\":'<span>Menu in game: '+e(r.v)+'</span>')+'<span>Saved automatically</span></div>'}"
-"if(j.upd)h=\"<a class=up href='https://github.com/Lilpez/LPZ-Framegen/releases/latest' target=_blank>LPZ Framegen \"+e(j.upd)+\" is out. Download it on GitHub &#8250;</a>\"+h;"
-"document.getElementById('m').innerHTML=h+'<div class=note>'+(j.game?'Changes apply in the game right away.':'')+'</div>'}"
+"else if(r.k==9)h+='<div class=ft>'+(j.page?\"<a onclick='go(0,4)'>返回</a>\":'<span>游戏内菜单：'+e(r.v)+'</span>')+'<span>自动保存</span></div>'}"
+"if(j.upd)h=\"<a class=up href='https://github.com/Lilpez/LPZ-Framegen/releases/latest' target=_blank>LPZ Framegen \"+e(j.upd)+\" 已发布，前往 GitHub 下载 &#8250;</a>\"+h;"
+"document.getElementById('m').innerHTML=h+'<div class=note>'+(j.game?'修改立即在游戏中生效。':'')+'</div>'}"
 "function sel(i){S=i;load()}load();setInterval(load,1500)</script></body></html>";
 
 static void web_serve(int s) {

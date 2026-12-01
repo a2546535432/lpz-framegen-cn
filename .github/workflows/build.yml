@@ -1,0 +1,52 @@
+name: Build LPZ Framegen CN
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 wget unzip python3 python3-pyelftools
+          sudo ln -sf /usr/bin/clang-18 /usr/local/bin/clang
+          sudo ln -sf /usr/bin/ld.lld-18 /usr/local/bin/ld.lld
+          sudo ln -sf /usr/bin/llvm-objcopy-18 /usr/local/bin/llvm-objcopy
+          sudo ln -sf /usr/bin/llvm-nm-18 /usr/local/bin/llvm-nm
+          sudo ln -sf /usr/bin/python3 /usr/local/bin/python
+
+      - name: Download PS5 payload SDK
+        run: |
+          wget -q https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
+          unzip -q ps5-payload-sdk.zip -d /opt
+          echo "PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk" >> "$GITHUB_ENV"
+
+      - name: Build boot3
+        run: cd source/boot3 && sh build.sh
+
+      - name: Build injector
+        run: cd source/mihawk && sh build.sh
+
+      - name: Build launcher
+        run: |
+          cd source/auto
+          clang --sysroot="$PS5_PAYLOAD_SDK" -target x86_64-sie-ps5 -isysroot "$PS5_PAYLOAD_SDK" \
+            -isystem "$PS5_PAYLOAD_SDK/target/include" \
+            -L "$PS5_PAYLOAD_SDK/target/lib" -L "$PS5_PAYLOAD_SDK/target/user/homebrew/lib" \
+            -fno-stack-protector -fno-plt -femulated-tls -Wall -O2 \
+            -DBOOT3_ELF=../boot3/menoli_boot3.elf -DMIHAWK_ELF=../mihawk/menoli_mihawk_m2.elf \
+            -o lpz_framegen-CN.elf main.c -lc -lkernel_web -lSceLibcInternal -lSceNet -lSceNotification -lm
+          ls -lh lpz_framegen-CN.elf
+
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: lpz-framegen-cn
+          path: source/auto/lpz_framegen-CN.elf
+          if-no-files-found: error
