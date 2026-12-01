@@ -962,8 +962,8 @@ int main(void) {
   } else if (ok && MODE == 2) {
 #ifdef AUTO
     { char hm[160], ip[32]; g_web_pid = pid; web_open();
-      if (web_ip(ip, sizeof ip)) snprintf(hm, sizeof hm, "LPZ Framegen: 60 FPS on. Menu: hold %s%s, or open http://%s:%d", COMBOS[g_set.c_menu].name, (COMBOS[g_set.c_menu].mask & BT_L1) ? " (or L3+R3+Right)" : "", ip, WEB_PORT);
-      else snprintf(hm, sizeof hm, "LPZ Framegen: 60 FPS on. Hold %s to open the menu", COMBOS[g_set.c_menu].name);
+      if (web_ip(ip, sizeof ip)) snprintf(hm, sizeof hm, "LPZ 帧生成：60 帧已开启。菜单：长按 %s%s，或访问 http://%s:%d", COMBOS[g_set.c_menu].name, (COMBOS[g_set.c_menu].mask & BT_L1) ? " (or L3+R3+Right)" : "", ip, WEB_PORT);
+      else snprintf(hm, sizeof hm, "LPZ 帧生成：60 帧已开启。长按 %s 打开菜单", COMBOS[g_set.c_menu].name);
       notify(hm); }
 #else
     notify("LPZ 帧生成：MihawkGen 已开启 30 秒");
@@ -1038,8 +1038,8 @@ int main(void) {
           int r = (g_ext_addr[0] != a0 || g_ext_addr[1] != a1 || g_ext_addr[2] != a2) ? lsfg_rebuild(pid, f, &s) : 1;
           if (r) { g_vg_hold = 0; apply_live(pid); t_vg_on = t; fprintf(f, "t=%d vetores do jogo prontos: frame gen ligada\n", t);
                    { char hm[160], ip[32]; g_web_pid = pid; web_open();
-      if (web_ip(ip, sizeof ip)) snprintf(hm, sizeof hm, "LPZ Framegen: 60 FPS on. Menu: hold %s%s, or open http://%s:%d", COMBOS[g_set.c_menu].name, (COMBOS[g_set.c_menu].mask & BT_L1) ? " (or L3+R3+Right)" : "", ip, WEB_PORT);
-      else snprintf(hm, sizeof hm, "LPZ Framegen: 60 FPS on. Hold %s to open the menu", COMBOS[g_set.c_menu].name);
+      if (web_ip(ip, sizeof ip)) snprintf(hm, sizeof hm, "LPZ 帧生成：60 帧已开启。菜单：长按 %s%s，或访问 http://%s:%d", COMBOS[g_set.c_menu].name, (COMBOS[g_set.c_menu].mask & BT_L1) ? " (or L3+R3+Right)" : "", ip, WEB_PORT);
+      else snprintf(hm, sizeof hm, "LPZ 帧生成：60 帧已开启。长按 %s 打开菜单", COMBOS[g_set.c_menu].name);
       notify(hm); } }
         }
         RD();
