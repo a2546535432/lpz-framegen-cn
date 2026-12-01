@@ -26,9 +26,12 @@ jobs:
           wget --tries=5 --timeout=60 -q -O ps5-payload-sdk.zip https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
           test -s ps5-payload-sdk.zip
           unzip -q ps5-payload-sdk.zip -d /opt
-          chmod +x /opt/ps5-payload-sdk/host/bin/* || true
           echo "PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk" >> "$GITHUB_ENV"
-          echo "/opt/ps5-payload-sdk/host/bin" >> "$GITHUB_PATH"
+          LLD=$(find /opt/ps5-payload-sdk -name prospero-lld -type f | head -1)
+          test -n "$LLD"
+          echo "prospero-lld at $LLD"
+          chmod +x "$LLD" "$(dirname "$LLD")/prospero-llvm-config" || true
+          echo "$(dirname "$LLD")" >> "$GITHUB_PATH"
 
       - name: Build boot3
         run: |
