@@ -26,6 +26,7 @@ jobs:
           wget -q https://github.com/ps5-payload-dev/sdk/releases/download/v0.50/ps5-payload-sdk.zip
           unzip -q ps5-payload-sdk.zip -d /opt
           echo "PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk" >> "$GITHUB_ENV"
+          echo "/opt/ps5-payload-sdk/host/bin" >> "$GITHUB_PATH"
 
       - name: Build boot3
         run: cd source/boot3 && sh build.sh
